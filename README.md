@@ -1,40 +1,44 @@
 # Oficina de Agentes
 
-Una oficina de **31 perfiles** y **10 skills** para **Cursor, Codex, OpenCode, Claude Code, GitHub Copilot, Gemini CLI, Antigravity y Windsurf**. Dale el trabajo a Dirección y organiza el encargo con los departamentos necesarios. Incluye investigación de referencias para diseño web, revisiones de calidad y seguridad, y contratos para entregar trabajo entre agentes.
+**Dale un encargo a Dirección y recibe un plan revisado por varios perfiles de IA.** En vez de pasar el mismo contexto por varios chats, Dirección coordina a los especialistas y reúne sus hallazgos en una sola respuesta.
 
-[Instalación](docs/instalacion.md) · [Departamentos](docs/guia-departamentos-y-delegacion.md) · [Diseño Web](docs/guia-diseno-web.md) · [Conexiones MCP](docs/connections.md)
+Una oficina de **31 perfiles y 10 skills** para **Codex, Claude Code, Cursor, OpenCode, GitHub Copilot, Gemini CLI, Antigravity y Windsurf**. La forma de delegar depende del asistente.
 
-La fuente canónica es [`office/registry.json`](office/registry.json): fija identificadores, jerarquía, departamentos, prompts, permisos, skills y capacidades. Los prompts viven en `office/roles/`, los contratos en `office/contracts/` y las políticas en `office/permission-sets/` y `office/capabilities.json`.
+[Prueba en un proyecto](#inicio-rápido) · [Guías por asistente](#guías-por-cliente) · [Departamentos](docs/guia-departamentos-y-delegacion.md) · [Diseño web](docs/guia-diseno-web.md)
 
-`scripts/Build-Office.ps1` genera los perfiles de Codex, OpenCode y Claude Code. El instalador npm reutiliza estos archivos y adapta los roles canónicos para los demás clientes.
+## Tu primer encargo: revisar un proyecto sin cambiarlo
 
-| Plataforma | Dirección | Perfiles subordinados |
-|---|---|---|
-| Codex | El chat principal recibe el bloque administrado de `AGENTS.md`. | 30 subagentes TOML en `.codex/agents/`: cinco coordinadores y veinticinco especialistas. |
-| OpenCode | `directora` es el agente primario. | 30 subagentes Markdown en `.opencode/agents/`; 31 archivos contando `directora`. |
-| Claude Code | Inicia con `claude --agent directora`. | 30 perfiles subordinados Markdown en `.claude/agents/`, además de `directora`. |
+Después de instalar la oficina, abre un chat nuevo desde la raíz del proyecto y pega esto:
 
-Los archivos generados llevan una cabecera con su origen. Edita `office/` y regenera; las verificaciones detectan cambios manuales en las salidas. La plantilla del bloque de Dirección es `templates/AGENTS-oficina.md`; el generador conserva las instrucciones de `AGENTS.md` fuera de sus marcadores.
+> Actúa como Dirección de la Oficina de Agentes. Pide a Ingeniería y Datos que revise la estructura del proyecto y a QA que proponga cómo comprobar los cambios. Devuélveme los tres próximos pasos, en orden, con los archivos que respaldan cada hallazgo y una comprobación para cada paso. No edites archivos, no instales dependencias ni publiques nada.
+
+**Qué pedirle a la respuesta:** tres prioridades, evidencia del repo y una forma de comprobar cada paso. Si un asistente no puede delegar o comprobar algo, debe decirlo, no simular que otro agente lo hizo.
 
 ## Inicio rápido
 
-Elige primero tu cliente. **`--agent` decide dónde se instala la oficina.** Requisitos: Node.js 22+ y Git.
+**Requisitos:** Node.js 22 o posterior y Git. Ejemplo con Codex; los demás asistentes tienen su propia guía abajo.
 
-### Instalación global para Codex
+1. Abre la terminal en la raíz del proyecto de prueba. Revisa qué archivos del proyecto tocaría el instalador:
 
-Primero revisa la vista previa:
+   ```sh
+   npx --yes --package="git+https://github.com/spa173/oficina-agentes.git" -- oficina-agentes install --agent codex --scope project --dry-run
+   ```
 
-```shell
-npx --yes --package="git+https://github.com/spa173/oficina-agentes.git" -- oficina-agentes install --agent codex --scope global --dry-run
+2. Si el destino es el proyecto correcto y la vista previa no señala conflictos, instala los perfiles solo ahí:
+
+   ```sh
+   npx --yes --package="git+https://github.com/spa173/oficina-agentes.git" -- oficina-agentes install --agent codex --scope project
+   ```
+
+3. Abre un chat nuevo en Codex desde ese proyecto y prueba el encargo de arriba.
+
+**Cómo revertirlo:** si la instalación modificó archivos, guarda la ruta que devuelve en `backup`. Desde la raíz del mismo proyecto, sustituye `RUTA_DEL_RESPALDO` por esa ruta:
+
+```sh
+npx --yes --package="git+https://github.com/spa173/oficina-agentes.git" -- oficina-agentes restore --scope project --backup "RUTA_DEL_RESPALDO"
 ```
 
-Si la salida indica `"agent": "codex"` y `"scope": "global"`, instala la oficina en tu perfil de usuario:
-
-```shell
-npx --yes --package="git+https://github.com/spa173/oficina-agentes.git" -- oficina-agentes install --agent codex --scope global
-```
-
-Después, abre un chat nuevo y pide «Actúa como Dirección de la Oficina de Agentes». También puedes [pegarle a Codex el mensaje completo para que haga la instalación](docs/instalacion/codex.md#pega-este-mensaje-en-el-chat).
+Consulta la [guía de recuperación](docs/recuperacion.md) antes de restaurar si editaste los archivos instalados. Para usar la oficina en todos tus proyectos, revisa la [instalación global](docs/instalacion/codex.md#instalación-global-desde-la-terminal).
 
 ### Guías por cliente
 
@@ -56,6 +60,22 @@ Agrega `--scope global` para instalar en tu perfil de usuario o `--scope project
 La ruta de trabajo es **Dirección → coordinador → especialista**. Gemini CLI realiza los saltos desde el chat principal y Windsurf usa los perfiles como guías del workflow. Elige el modelo en tu cliente. La instalación conserva tu configuración y los permisos de la sesión.
 
 La [guía de departamentos y delegación](docs/guia-departamentos-y-delegacion.md) detalla las rutas, entregables y ejemplos de encargo.
+
+## Cómo está organizada
+
+[Conexiones MCP](docs/connections.md)
+
+La fuente canónica es [`office/registry.json`](office/registry.json): fija identificadores, jerarquía, departamentos, prompts, permisos, skills y capacidades. Los prompts viven en `office/roles/`, los contratos en `office/contracts/` y las políticas en `office/permission-sets/` y `office/capabilities.json`.
+
+`scripts/Build-Office.ps1` genera los perfiles de Codex, OpenCode y Claude Code. El instalador npm reutiliza estos archivos y adapta los roles canónicos para los demás clientes.
+
+| Plataforma | Dirección | Perfiles subordinados |
+|---|---|---|
+| Codex | El chat principal recibe el bloque administrado de `AGENTS.md`. | 30 subagentes TOML en `.codex/agents/`: cinco coordinadores y veinticinco especialistas. |
+| OpenCode | `directora` es el agente primario. | 30 subagentes Markdown en `.opencode/agents/`; 31 archivos contando `directora`. |
+| Claude Code | Inicia con `claude --agent directora`. | 30 perfiles subordinados Markdown en `.claude/agents/`, además de `directora`. |
+
+Los archivos generados llevan una cabecera con su origen. Edita `office/` y regenera; las verificaciones detectan cambios manuales en las salidas. La plantilla del bloque de Dirección es `templates/AGENTS-oficina.md`; el generador conserva las instrucciones de `AGENTS.md` fuera de sus marcadores.
 
 ## Generar y verificar
 
